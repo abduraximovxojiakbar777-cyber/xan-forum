@@ -1,0 +1,41 @@
+/* XAN FAMILY — glass dashboard dizayni. index.html dagi <style> dan KEYIN ulanadi */
+[data-theme=night]{--bg:#0b0d12;--pn:rgba(255,255,255,.07);--gl:rgba(255,255,255,.07);--ink:#f2f4f8;--mut:rgba(242,244,248,.58);--ac:#5b9dff;--ac2:#fff;--ln:rgba(255,255,255,.14);--bt:#fff}
+[data-theme=day]{--bg:#eef1f7;--pn:rgba(255,255,255,.55);--gl:rgba(255,255,255,.55);--ink:#10131a;--mut:rgba(16,19,26,.58);--ac:#2f6df0;--ac2:#fff;--ln:rgba(16,19,26,.12);--bt:#10131a}
+body{background:radial-gradient(1000px 700px at 85% 5%,rgba(255,150,70,.32),transparent 60%),radial-gradient(900px 700px at 8% 95%,rgba(70,120,255,.28),transparent 60%),linear-gradient(160deg,#10141d,#1a1424 55%,#0d1119);background-attachment:fixed}
+[data-theme=day] body{background:radial-gradient(900px 600px at 85% 5%,rgba(255,170,90,.35),transparent 60%),radial-gradient(800px 600px at 5% 95%,rgba(91,157,255,.3),transparent 60%),#eef1f7;background-attachment:fixed}
+h1,h2,.logo,.hh,.st b{font-family:'Bricolage Grotesque',system-ui,sans-serif;letter-spacing:0}
+.hero h1{letter-spacing:-.02em;font-weight:800}
+.sh h2{font-size:18px;letter-spacing:.01em}
+.card,.post,.pn,.box,.mc,header{background:var(--gl)!important;border:1px solid var(--ln)!important;border-radius:24px;-webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 24px 60px rgba(0,0,0,.25)}
+.mc{box-shadow:none}
+.post,.mc,.side .sb,.stc{transition:transform .25s,box-shadow .25s}
+.post:hover,.mc:hover,.side .sb:hover,.stc:hover{transform:translateY(-5px)}
+header{position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px);max-width:980px;margin:12px auto 0;border-radius:999px!important;padding:8px 16px}
+button{border-radius:999px;border:1px solid var(--ln);background:var(--gl);color:var(--ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.2);transition:.2s}
+button:hover{background:rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 6px 20px rgba(91,157,255,.25);transform:translateY(-1px)}
+.sw .k{background:linear-gradient(145deg,#fff,#a9c8ff 55%,#5b9dff)}
+.cr{border-radius:20px}.cr:hover{border-color:rgba(91,157,255,.5);background:rgba(91,157,255,.08)}
+.cr2:hover{background:rgba(91,157,255,.08)}
+.ti{color:var(--ac);border-color:rgba(91,157,255,.4);background:rgba(91,157,255,.12)}
+.lb,.lk,.dh:hover{color:var(--ac)}.dh:hover{border-color:var(--ac)}
+.cr.dt{box-shadow:0 -3px 0 var(--ac)}.cr.da{box-shadow:0 3px 0 var(--ac)}
+.msg blockquote{border-color:var(--ac);background:rgba(91,157,255,.1)}
+.msg code,.th{background:rgba(91,157,255,.16)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:0 0 22px}
+.stc{padding:18px 20px}.stc p{margin:0;font-size:13px;color:var(--mut)}
+.stc h3{margin:4px 0;font:800 30px 'Bricolage Grotesque',sans-serif}
+.stc .ch{color:#34d399;font-size:13px;min-height:19px}.stc svg{width:100%;height:36px;margin-top:6px}
+.srv{margin:14px 0 4px}
+.srv-b{display:inline-flex;gap:8px;align-items:center;padding:9px 16px}
+.srv-b .d{width:8px;height:8px;border-radius:50%;background:#34d399;box-shadow:0 0 10px #34d399}
+.srv-g{display:none;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px;max-width:440px;padding:12px;border-radius:20px;background:var(--gl);border:1px solid var(--ln);-webkit-backdrop-filter:blur(26px);backdrop-filter:blur(26px)}
+.srv.o .srv-g{display:grid}
+.srv-g button{padding:8px 4px;font-size:13px}.srv-g .all{grid-column:1/-1}
+.srv-g button.on{background:var(--ac);color:#fff;border-color:transparent}
+.dock{position:fixed;left:14px;top:50%;transform:translateY(-50%);z-index:6;display:flex;flex-direction:column;gap:8px;padding:8px;border-radius:999px;background:var(--gl);border:1px solid var(--ln);-webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%)}
+.dock[hidden]{display:none}
+.dock button{width:42px;height:42px;padding:0;display:grid;place-items:center}
+@media(min-width:1101px){main{padding-left:80px}}
+@media(max-width:1100px){.dock{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);left:50%;transform:translateX(-50%);flex-direction:row}main{padding-bottom:96px}}
+@media(max-width:900px){.stats{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){header{border-radius:28px!important}}
