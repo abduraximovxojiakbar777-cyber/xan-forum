@@ -126,7 +126,7 @@ h1,h2,.logo{font-family:Cinzel,Georgia,serif}
 .big .av,.big .av img,.big .av>span{width:88px;height:88px}.big .av>span{font-size:34px!important}.big .av:after{width:16px;height:16px}
 .fld{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center}.fld input[type=text]{flex:1;min-width:160px;width:auto}
 .kv{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--ln)}
-</style></head><body>
+</style><link rel="stylesheet" href="xan-glass.css"></head><body>
 <div id="wp"></div><div id="ov"></div><div id="app"></div><div id="modal"></div><div id="toast"></div>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -349,4 +349,4 @@ render();
 fs.doc('poster/main').onSnapshot(d=>{D.poster=d.exists?d.data():null;rebuild()});
 au.onAuthStateChanged(u=>{me=u?u.uid:'';seen1=0;banMsg=0;rebuild()});
 setInterval(()=>{if(document.hidden||!ok())return;mut(s=>{const u=s.users.find(x=>x.id===me);if(u)u.seen=Date.now()})},90000);
-</script><script src="bulk-upload.js"></script></body></html>
+</script><script src="bulk-upload.js"></script><script src="xan-servers.js"></script></body></html>
