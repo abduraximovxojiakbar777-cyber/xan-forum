@@ -30,7 +30,7 @@ function deco(){md();const dk=document.querySelector('.dock');if(dk)dk.hidden=!o
  const h=document.querySelector('.hero h1');if(!h)return;
  if(isOwner()&&!view.cat&&!view.topic&&!view.pg)document.querySelectorAll('.cols2>div>section.sec').forEach((sec,i)=>{const g=S.groups[i],ch=sec.querySelector('.sh .chip');if(g&&ch&&!sec.querySelector('[data-a=gdel]'))ch.outerHTML='<div class="ract">'+ch.outerHTML+`<button class="g ib" data-a="gdel" data-id="${esc(g.id)}" title="Guruhni o'chirish" aria-label="Guruhni o'chirish">🗑</button></div>`});
  const on=S.users.filter(u=>Date.now()-u.seen<12e4).length;
- h.insertAdjacentHTML('afterend',`<div class="srv ${open?'o':''}"><button class="srv-b" data-a="srvt"><span class="d"></span><b>${esc(SN())}</b><i>▾</i></button> <span class="mut">● ${on} online</span><div class="srv-g">${SVL().map(s=>`<button class="${cur===s.id?'on':''}" data-a="srv" data-id="${esc(s.id)}">${esc(s.name)}</button>`).join('')}<button class="all" data-a="srvadd">+ Server qo'shish</button></div></div>`);
+ h.insertAdjacentHTML('afterend',`<div class="srv ${open?'o':''}"><button class="srv-b" data-a="srvt"><span class="d"></span><b>${esc(SN())}</b><i>▾</i></button> <span class="mut">● ${on} online</span><div class="srv-g">${SVL().map(s=>`<button class="${cur===s.id?'on':''}" data-a="srv" data-id="${esc(s.id)}">${esc(s.name)}</button>`).join('')}${isOwner()?`<button class="all" data-a="srvadd">+ Server qo'shish</button>`:''}</div></div>`);
  const c=document.querySelector('.cols2');if(c&&!view.cat&&!view.topic&&!view.pg)c.insertAdjacentHTML('beforebegin',mods());
  const k=cur+'|'+view.cat+'|'+view.topic+'|'+view.pg;if(k!==lastK){lastK=k;const m=document.querySelector('.cols2>div');if(m)m.classList.add('pgin')}
  const pr=document.querySelector('.post .row');if(pr&&adm()&&S.poster.img&&!pr.querySelector('[data-a=pdel]'))pr.insertAdjacentHTML('beforeend','<button class="g" data-a="pdel">Rasmni olib tashlash</button>');
@@ -43,8 +43,8 @@ A.pdel=()=>{if(!adm())return;modal(`<h2>Kunlik rasmni olib tashlash</h2><p class
 A.pdok=async()=>{if(!adm())return;closeM();try{await fs.doc('poster/main').set({title:'XAN FAMILY',by:'',topic:'',img:''});toast('Rasm olib tashlandi')}catch(e){toast('Xato: '+(e.code||e.message))}};
 A.srv=d=>{open=false;d.id===cur?render():go(d.id)};
 A.chp=d=>{ch=d.p;an=true;render()};A.topall=()=>{all=!all;render()};
-A.srvadd=()=>{open=false;modal(`<h2>Yangi server</h2><input type="text" id="svn" maxlength="24" placeholder="Server nomi" autocomplete="off"><div class="row"><button data-a="svok">Qo'shish</button><button class="g" data-a="close">Bekor qilish</button></div>`);setTimeout(()=>{const i=$('#svn');i&&i.focus()},50)};
-A.svok=async()=>{const n=($('#svn').value||'').trim().replace(/\s+/g,' ');if(!n)return toast('Nomini kiriting');const id=slug(n)||('s'+Date.now());
+A.srvadd=()=>{if(!isOwner())return toast("Server qo'shish faqat Owner uchun");open=false;modal(`<h2>Yangi server</h2><input type="text" id="svn" maxlength="24" placeholder="Server nomi" autocomplete="off"><div class="row"><button data-a="svok">Qo'shish</button><button class="g" data-a="close">Bekor qilish</button></div>`);setTimeout(()=>{const i=$('#svn');i&&i.focus()},50)};
+A.svok=async()=>{if(!isOwner())return toast("Server qo'shish faqat Owner uchun");const n=($('#svn').value||'').trim().replace(/\s+/g,' ');if(!n)return toast('Nomini kiriting');const id=slug(n)||('s'+Date.now());
  if(SVL().some(s=>s.id===id||s.name.toLowerCase()===n.toLowerCase()))return toast('Bu nom band');
  try{await fs.doc('servers/'+id).set({name:n,ts:Date.now()});ADD.push({id,name:n,ts:Date.now()});closeM();go(id)}catch(e){toast(e.code==='permission-denied'?"Ruxsat yo'q: Firestore qoidalariga 'servers' ni qo'shing":'Xato: '+(e.code||e.message))}};
 let busy=false;
@@ -57,6 +57,8 @@ document.addEventListener('change',async e=>{const t=e.target;if(t.id!=='bkin'||
    await db.doc('att/'+id).set({data:d});AC[id]=d;const ts=Date.now()+i;
    await mut(s=>s.topics.push({id:'t'+ts+Math.random().toString(36).slice(2,5),cat,server:sv,title:nm,posts:[{by:me,ts,text:'',att:{id,name:nm+'.jpg',type:'image/jpeg',size:Math.round(d.length*.75)}}]}));ok++}catch(x){}}
  busy=false;toast(ok?`${ok} ta rasm alohida mavzu bo'lib yuklandi`:'Rasm yuklanmadi')});
+const _so=au.signOut.bind(au);
+au.signOut=async()=>{const u=au.currentUser;if(u&&L.users&&!D.users[u.uid]&&!regBusy){try{await u.delete();return}catch(e){}}return _so()};
 const _s=A.send;A.send=async d=>{TAG=d.k!=='rp'?{s:cur,b:new Set(S.topics.map(t=>t.id))}:null;try{await _s(d)}finally{TAG=null}};
 A.wipe=async()=>{if(!isOwner())return;if($('#rtx').value.trim()!=='TOZALASH')return toast('TOZALASH deb yozing');
  try{for(const c of ['posts','topics','att'])for(;;){const q=await fs.collection(c).limit(400).get();if(q.empty)break;const b=fs.batch();q.forEach(d=>b.delete(d.ref));await b.commit()}
