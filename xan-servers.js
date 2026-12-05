@@ -24,7 +24,9 @@ function chart(P){const N=ch==='week'?7:ch==='month'?30:12,now=new Date(),tm=new
 function upd(T){const L=[...T].sort((a,b)=>lastTs(b)-lastTs(a)).slice(0,6);
  return `<div class="pn card md"><span class="lb">So'nggi yangiliklar</span>${L.length?L.map(t=>{const c=S.cats.find(x=>x.id===t.cat)||{};return `<div class="ra" data-a="topic" data-id="${esc(t.id)}"><div><b>${esc(t.title)}</b><span class="mut">${esc(c.name||'')} · ${ago(lastTs(t))}</span></div></div>`}).join(''):`<p class="mut em">Hali yangilik yo'q</p>`}</div>`}
 function mods(){const T=S.topics.filter(t=>t.server===cur),P=T.flatMap(t=>t.posts),h=`<div class="mods ${an?'an':''}">${top(P)}${chart(P)}${upd(T)}</div>`;an=false;return h}
-function deco(){const dk=document.querySelector('.dock');if(dk)dk.hidden=!ok();
+function md(){document.querySelectorAll('.msg').forEach(m=>{if(m.querySelector('pre'))return;let h=m.innerHTML;if(h.indexOf('*')<0&&h.indexOf('&gt;')<0)return;
+ h=h.replace(/\*\*([^*<]+?)\*\*/g,'<b>$1</b>').replace(/(^|[\s>])\*([^*<\s][^*<]*?)\*(?=[\s<.,:;!?]|$)/g,'$1<i>$2</i>').replace(/(^|<br>)&gt; ?([^<]*)(<br>|$)/g,'$1<blockquote>$2</blockquote>');m.innerHTML=h})}
+function deco(){md();const dk=document.querySelector('.dock');if(dk)dk.hidden=!ok();
  const h=document.querySelector('.hero h1');if(!h)return;
  const on=S.users.filter(u=>Date.now()-u.seen<12e4).length;
  h.insertAdjacentHTML('afterend',`<div class="srv ${open?'o':''}"><button class="srv-b" data-a="srvt"><span class="d"></span><b>${esc(SN())}</b><i>▾</i></button> <span class="mut">● ${on} online</span><div class="srv-g">${SVL().map(s=>`<button class="${cur===s.id?'on':''}" data-a="srv" data-id="${esc(s.id)}">${esc(s.name)}</button>`).join('')}<button class="all" data-a="srvadd">+ Server qo'shish</button></div></div>`);
