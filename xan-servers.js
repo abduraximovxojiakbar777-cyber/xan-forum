@@ -31,6 +31,7 @@ function deco(){const dk=document.querySelector('.dock');if(dk)dk.hidden=!ok();
  const c=document.querySelector('.cols2');if(c&&!view.cat&&!view.topic&&!view.pg)c.insertAdjacentHTML('beforebegin',mods());
  const k=cur+'|'+view.cat+'|'+view.topic+'|'+view.pg;if(k!==lastK){lastK=k;const m=document.querySelector('.cols2>div');if(m)m.classList.add('pgin')}
  const pr=document.querySelector('.post .row');if(pr&&adm()&&S.poster.img&&!pr.querySelector('[data-a=pdel]'))pr.insertAdjacentHTML('beforeend','<button class="g" data-a="pdel">Rasmni olib tashlash</button>');
+ const nb=document.querySelector('.sh [data-a=new]');if(nb&&!document.getElementById('bkin'))nb.outerHTML='<div class="ract">'+nb.outerHTML+'<button class="g" data-a="bulk">Ko\'p rasm yuklash</button><input type="file" id="bkin" accept="image/*" multiple hidden></div>';
  if(view.pg==='set'&&isOwner()){const g=document.querySelector('.sgrid');if(g&&!g.querySelector('#rst'))g.insertAdjacentHTML('beforeend',`<div class="mc" id="rst"><span class="lb">Xavfli zona</span><p class="mut">Barcha mavzu, xabar, fayl va kunlik rasm o'chiriladi. A'zolar va rollar qoladi. Qaytarib bo'lmaydi.</p><div class="fld"><input type="text" id="rtx" placeholder="TOZALASH deb yozing"><button data-a="wipe">Hammasini 0 ga tushirish</button></div></div>`)}}
 A.srvt=()=>{open=!open;render()};
 A.pdel=()=>{if(!adm())return;modal(`<h2>Kunlik rasmni olib tashlash</h2><p class="mut">Rasm butunlay o'chiriladi.</p><div class="row"><button data-a="pdok">Ha, o'chirish</button><button class="g" data-a="close">Bekor qilish</button></div>`)};
@@ -41,6 +42,16 @@ A.srvadd=()=>{open=false;modal(`<h2>Yangi server</h2><input type="text" id="svn"
 A.svok=async()=>{const n=($('#svn').value||'').trim().replace(/\s+/g,' ');if(!n)return toast('Nomini kiriting');const id=slug(n)||('s'+Date.now());
  if(SVL().some(s=>s.id===id||s.name.toLowerCase()===n.toLowerCase()))return toast('Bu nom band');
  try{await fs.doc('servers/'+id).set({name:n,ts:Date.now()});ADD.push({id,name:n,ts:Date.now()});closeM();go(id)}catch(e){toast(e.code==='permission-denied'?"Ruxsat yo'q: Firestore qoidalariga 'servers' ni qo'shing":'Xato: '+(e.code||e.message))}};
+let busy=false;
+A.bulk=()=>{const c=S.cats.find(x=>x.id===view.cat);if(!c||!(staff()||!c.lock))return toast("Bu bo'limga yozish mumkin emas");if(busy)return toast('Yuklash davom etmoqda');const i=document.getElementById('bkin');i&&i.click()};
+document.addEventListener('change',async e=>{const t=e.target;if(t.id!=='bkin'||!t.files.length)return;
+ const fl=[...t.files].filter(f=>f.type.startsWith('image/')).slice(0,20),cat=view.cat,sv=cur;t.value='';if(!fl.length||!cat)return;busy=true;let ok=0;
+ for(let i=0;i<fl.length;i++){const f=fl[i];toast(`Yuklanmoqda ${i+1}/${fl.length}`);
+  try{let d='';for(const [w,q] of [[1000,.7],[800,.6],[640,.5],[480,.45]]){d=await shrink(f,w,q);if(d.length*.75<=95000)break}if(d.length*.75>95000)continue;
+   const id='a'+Date.now()+Math.random().toString(36).slice(2,6),nm=f.name.replace(/\.[^.]+$/,'').trim().slice(0,80)||'Rasm';
+   await db.doc('att/'+id).set({data:d});AC[id]=d;const ts=Date.now()+i;
+   await mut(s=>s.topics.push({id:'t'+ts+Math.random().toString(36).slice(2,5),cat,server:sv,title:nm,posts:[{by:me,ts,text:'',att:{id,name:nm+'.jpg',type:'image/jpeg',size:Math.round(d.length*.75)}}]}));ok++}catch(x){}}
+ busy=false;toast(ok?`${ok} ta rasm alohida mavzu bo'lib yuklandi`:'Rasm yuklanmadi')});
 const _s=A.send;A.send=async d=>{TAG=d.k!=='rp'?{s:cur,b:new Set(S.topics.map(t=>t.id))}:null;try{await _s(d)}finally{TAG=null}};
 A.wipe=async()=>{if(!isOwner())return;if($('#rtx').value.trim()!=='TOZALASH')return toast('TOZALASH deb yozing');
  try{for(const c of ['posts','topics','att'])for(;;){const q=await fs.collection(c).limit(400).get();if(q.empty)break;const b=fs.batch();q.forEach(d=>b.delete(d.ref));await b.commit()}
