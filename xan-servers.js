@@ -1,38 +1,60 @@
-/* XAN FAMILY — server tanlash, statistika kartalari va chap dock. index.html dagi asosiy skriptdan KEYIN ulanadi */
+/* XAN FAMILY v2 — serverlar, modullar, dock, lightbox. Asosiy skriptdan KEYIN ulanadi */
 (()=>{
-const SV=Array.from({length:16},(_,i)=>({id:'s'+(i+1),name:'Server '+(i+1)})); // nomlarni shu yerda o'zgartiring
-let cur=ls.get('xan-srv')||'all',open=false,TAG=null;
-const nameOf=()=>cur==='all'?'Barcha serverlar':(SV.find(s=>s.id===cur)||{name:'Server'}).name;
-const vis=t=>cur==='all'||!t.server||t.server===cur;
+const DEF=[{id:'server-15',name:'Server 15'},{id:'server-16',name:'Server 16'}],DAY=864e5;
+let ADD=[],cur=null,open=false,TAG=null,ch='week',all=false,lastK='',an=true,SL=false,bi=-1;
+const SVL=()=>[...DEF,...ADD.filter(s=>!DEF.some(d=>d.id===s.id))],SN=()=>(SVL().find(s=>s.id===cur)||{name:''}).name;
+const slug=n=>n.toLowerCase().trim().replace(/\s+/g,'-').replace(/[^a-z0-9-]/g,'').replace(/-+/g,'-').replace(/^-|-$/g,'');
+function route(){const m=location.hash.match(/^#\/servers\/([a-z0-9-]+)/),id=m?m[1]:ls.get('xan-srv2');
+ cur=id&&(SVL().some(s=>s.id===id)||!SL)?id:'server-15';if(!m||cur!==id)history.replaceState(null,'','#/servers/'+cur)}
+const go=id=>{location.hash='#/servers/'+id};
+addEventListener('hashchange',()=>{route();ls.set('xan-srv2',cur);open=false;an=true;view.cat=null;view.topic=null;view.nt=false;view.pg=null;render();scrollTo(0,0)});
+fs.collection('servers').onSnapshot(q=>{ADD=[];q.forEach(d=>ADD.push({id:d.id,name:d.data().name,ts:d.data().ts||0}));ADD.sort((a,b)=>a.ts-b.ts);SL=true;route();render()},e=>{SL=true;toast('servers: '+(e.code||e.message))});
 const _r=render;
-render=function(){
-  const all=S.topics;
-  if(TAG)all.forEach(t=>{if(!t.server&&!TAG.b.has(t.id)&&t.posts[0]&&t.posts[0].by===me)t.server=TAG.s});
-  S.topics=all.filter(vis);
-  try{_r()}finally{S.topics=all}
-  deco();
-};
-const DAY=864e5;
-const ser=ts=>{const a=Array(7).fill(0),n=Date.now();ts.forEach(t=>{const d=Math.floor((n-t)/DAY);if(d>=0&&d<7)a[6-d]++});return a};
-const spark=a=>{const m=Math.max(1,...a),p=a.map((v,i)=>`${i*100/6},${34-v/m*30}`).join(' ');return `<svg viewBox="0 0 100 36" preserveAspectRatio="none" aria-hidden="true"><polyline points="${p}" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`};
-function stats(){
-  const T=S.topics.filter(vis),P=T.flatMap(t=>t.posts.map(p=>p.ts)),Tt=T.map(t=>t.posts[0]?t.posts[0].ts:0),Uj=S.users.map(u=>u.joined||0).filter(Boolean),on=S.users.filter(u=>Date.now()-u.seen<12e4).length;
-  const card=(l,v,ts)=>{const a=ser(ts),n=a.reduce((x,y)=>x+y,0);return `<div class="pn card stc"><p>${l}</p><h3>${v}</h3><div class="ch">${n?`↗ +${n} <span class="mut">7 kunda</span>`:''}</div>${spark(a)}</div>`};
-  return `<div class="stats">${card("A'zolar",S.users.length,Uj)}${card('Mavzular',T.length,Tt)}${card('Xabarlar',P.length,P)}<div class="pn card stc"><p>Hozir online</p><h3>${on}</h3><div class="ch">● jonli</div></div></div>`;
-}
-function deco(){
-  const dk=document.querySelector('.dock');if(dk)dk.hidden=!ok();
-  const h=document.querySelector('.hero h1');if(!h)return;
-  h.insertAdjacentHTML('afterend',`<div class="srv ${open?'o':''}"><button class="srv-b" data-a="srvt"><span class="d"></span><b>${esc(nameOf())}</b><i>▾</i></button><div class="srv-g"><button class="all ${cur==='all'?'on':''}" data-a="srv" data-id="all">Barcha serverlar</button>${SV.map(s=>`<button class="${cur===s.id?'on':''}" data-a="srv" data-id="${s.id}">${esc(s.name)}</button>`).join('')}</div></div>`);
-  const c=document.querySelector('.cols2');
-  if(c&&!view.cat&&!view.topic&&!view.pg)c.insertAdjacentHTML('beforebegin',stats());
-}
+render=function(){if(!cur)route();const al=S.topics;
+ if(TAG)al.forEach(t=>{if(!t.server&&!TAG.b.has(t.id)&&t.posts[0]&&t.posts[0].by===me)t.server=TAG.s});
+ S.topics=al.filter(t=>t.server===cur);try{_r()}finally{S.topics=al}deco()};
+function top(P){const m={};P.forEach(p=>m[p.by]=(m[p.by]||0)+1);const L=Object.entries(m).sort((a,b)=>b[1]-a[1]),V=all?L:L.slice(0,5),C=['#f5c542','#c0c7d1','#cd8b4a'];
+ return `<div class="pn card md"><div class="sl"><span class="lb">Top a'zolar</span>${L.length>5?`<button class="g sm" data-a="topall">${all?'Yopish':'Barchasini ko\'rish'}</button>`:''}</div>${V.length?V.map(([id,n],i)=>`<div class="rk"><b class="rn" ${i<3?`style="background:${C[i]};color:#111"`:''}>${i+1}</b>${av(UU(id))}<span class="rl">${esc(UU(id).name)}</span><i>${n} ball</i></div>`).join(''):`<p class="mut em">Hali faollik yo'q</p>`}</div>`}
+function chart(P){const N=ch==='week'?7:ch==='month'?30:12,now=new Date(),tm=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1).getTime(),b=Array(N).fill(0),pb=Array(N).fill(0),lab=[];
+ P.forEach(p=>{const d=new Date(p.ts),i=ch==='year'?(now.getFullYear()*12+now.getMonth())-(d.getFullYear()*12+d.getMonth()):Math.ceil((tm-p.ts)/DAY)-1;if(i<0)return;if(i<N)b[N-1-i]++;else if(i<2*N)pb[2*N-1-i]++});
+ for(let i=N-1;i>=0;i--){const d=ch==='year'?new Date(now.getFullYear(),now.getMonth()-i,1):new Date(now.getFullYear(),now.getMonth(),now.getDate()-i);lab.push(ch==='year'?MO[d.getMonth()]+' '+d.getFullYear():d.getDate()+' '+MO[d.getMonth()])}
+ const W=600,H=170,pd=16,st=(W-2*pd)/(N-1),mx=Math.max(1,...b,...pb),X=i=>pd+i*st,Y=v=>H-pd-v/mx*(H-2*pd),pa=a=>a.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('');
+ const c=b.reduce((x,y)=>x+y,0),p=pb.reduce((x,y)=>x+y,0),pc=p?Math.round((c-p)/p*100):c?100:0;
+ return `<div class="pn card md"><div class="sl"><span class="lb">Hamjamiyat faolligi</span><div class="tabs">${[['week','Hafta'],['month','Oy'],['year','Yil']].map(([k,n])=>`<button class="${ch===k?'on':''}" data-a="chp" data-p="${k}">${n}</button>`).join('')}</div></div><div class="mut" style="margin-top:8px"><b style="font-size:24px;color:var(--ink)">${c}</b> xabar <span style="color:${pc>=0?'#34d399':'#f87171'}">${pc>=0?'↗ +':'↘ '}${pc}%</span> oldingi davrga nisbatan</div><svg class="cv" viewBox="0 0 600 170" data-b="${b}" data-p="${pb}" data-l="${lab.join('|')}"><path d="${pa(pb)}" fill="none" stroke="rgba(255,255,255,.28)" stroke-dasharray="4 5" stroke-width="2"/><path class="ln" pathLength="1000" d="${pa(b)}" fill="none" stroke="#7c9bff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${b.map((v,i)=>v?`<circle cx="${X(i)}" cy="${Y(v)}" r="3.5" fill="#7c9bff"/>`:'').join('')}</svg></div>`}
+function upd(T){const L=[...T].sort((a,b)=>lastTs(b)-lastTs(a)).slice(0,6);
+ return `<div class="pn card md"><span class="lb">So'nggi yangiliklar</span>${L.length?L.map(t=>{const c=S.cats.find(x=>x.id===t.cat)||{};return `<div class="ra" data-a="topic" data-id="${esc(t.id)}"><div><b>${esc(t.title)}</b><span class="mut">${esc(c.name||'')} · ${ago(lastTs(t))}</span></div></div>`}).join(''):`<p class="mut em">Hali yangilik yo'q</p>`}</div>`}
+function mods(){const T=S.topics.filter(t=>t.server===cur),P=T.flatMap(t=>t.posts),h=`<div class="mods ${an?'an':''}">${top(P)}${chart(P)}${upd(T)}</div>`;an=false;return h}
+function deco(){const dk=document.querySelector('.dock');if(dk)dk.hidden=!ok();
+ const h=document.querySelector('.hero h1');if(!h)return;
+ const on=S.users.filter(u=>Date.now()-u.seen<12e4).length;
+ h.insertAdjacentHTML('afterend',`<div class="srv ${open?'o':''}"><button class="srv-b" data-a="srvt"><span class="d"></span><b>${esc(SN())}</b><i>▾</i></button> <span class="mut">● ${on} online</span><div class="srv-g">${SVL().map(s=>`<button class="${cur===s.id?'on':''}" data-a="srv" data-id="${esc(s.id)}">${esc(s.name)}</button>`).join('')}<button class="all" data-a="srvadd">+ Server qo'shish</button></div></div>`);
+ const c=document.querySelector('.cols2');if(c&&!view.cat&&!view.topic&&!view.pg)c.insertAdjacentHTML('beforebegin',mods());
+ const k=cur+'|'+view.cat+'|'+view.topic+'|'+view.pg;if(k!==lastK){lastK=k;const m=document.querySelector('.cols2>div');if(m)m.classList.add('pgin')}
+ if(view.pg==='set'&&isOwner()){const g=document.querySelector('.sgrid');if(g&&!g.querySelector('#rst'))g.insertAdjacentHTML('beforeend',`<div class="mc" id="rst"><span class="lb">Xavfli zona</span><p class="mut">Barcha mavzu, xabar, fayl va kunlik rasm o'chiriladi. A'zolar va rollar qoladi. Qaytarib bo'lmaydi.</p><div class="fld"><input type="text" id="rtx" placeholder="TOZALASH deb yozing"><button data-a="wipe">Hammasini 0 ga tushirish</button></div></div>`)}}
 A.srvt=()=>{open=!open;render()};
-A.srv=d=>{cur=d.id;open=false;ls.set('xan-srv',cur);view.cat=null;view.topic=null;view.nt=false;render()};
-const _s=A.send;
-A.send=async d=>{TAG=cur!=='all'&&d.k!=='rp'?{s:cur,b:new Set(S.topics.map(t=>t.id))}:null;try{await _s(d)}finally{TAG=null}};
-const ic=p=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
-const DK=[['home','Bosh sahifa','<path d="M3 10.5 12 3l9 7.5V21H3z"/>'],['search','Qidiruv','<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>'],['settings','Sozlamalar','<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>'],['theme','Kun / tun','<path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/>'],['logout','Chiqish','<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>']];
+A.srv=d=>{open=false;d.id===cur?render():go(d.id)};
+A.chp=d=>{ch=d.p;an=true;render()};A.topall=()=>{all=!all;render()};
+A.srvadd=()=>{open=false;modal(`<h2>Yangi server</h2><input type="text" id="svn" maxlength="24" placeholder="Server nomi" autocomplete="off"><div class="row"><button data-a="svok">Qo'shish</button><button class="g" data-a="close">Bekor qilish</button></div>`);setTimeout(()=>{const i=$('#svn');i&&i.focus()},50)};
+A.svok=async()=>{const n=($('#svn').value||'').trim().replace(/\s+/g,' ');if(!n)return toast('Nomini kiriting');const id=slug(n)||('s'+Date.now());
+ if(SVL().some(s=>s.id===id||s.name.toLowerCase()===n.toLowerCase()))return toast('Bu nom band');
+ try{await fs.doc('servers/'+id).set({name:n,ts:Date.now()});ADD.push({id,name:n,ts:Date.now()});closeM();go(id)}catch(e){toast(e.code==='permission-denied'?"Ruxsat yo'q: Firestore qoidalariga 'servers' ni qo'shing":'Xato: '+(e.code||e.message))}};
+const _s=A.send;A.send=async d=>{TAG=d.k!=='rp'?{s:cur,b:new Set(S.topics.map(t=>t.id))}:null;try{await _s(d)}finally{TAG=null}};
+A.wipe=async()=>{if(!isOwner())return;if($('#rtx').value.trim()!=='TOZALASH')return toast('TOZALASH deb yozing');
+ try{for(const c of ['posts','topics','att'])for(;;){const q=await fs.collection(c).limit(400).get();if(q.empty)break;const b=fs.batch();q.forEach(d=>b.delete(d.ref));await b.commit()}
+ await fs.doc('poster/main').set({title:'XAN FAMILY',by:'',topic:'',img:''});toast("Ma'lumotlar 0 ga tushirildi")}catch(e){toast('Xato: '+(e.code||e.message))}};
+A.bgn=async()=>{const L=[];S.topics.filter(t=>t.server===cur).forEach(t=>t.posts.forEach(p=>{if(p.att&&p.att.type&&p.att.type.startsWith('image/'))L.push(p.att)}));
+ if(!L.length)return toast("Bu serverning galereyasida rasm yo'q");bi=(bi+1)%L.length;const a=L[bi];let d=a.data||AC[a.id];
+ if(!d&&a.id){try{const s=await fs.doc('att/'+a.id).get();if(s.exists)d=AC[a.id]=s.data().data}catch(e){}}
+ if(!d)return toast('Rasm yuklanmadi');if(!WP.ch){WP.op=.45;WP.ch=1}WP.img=d;ls.set('xan-wp',WP);applyWP()};
+A.pview=()=>{const p=curP;if(!p||!p.full)return;let o=document.getElementById('lb');if(o)o.remove();o=document.createElement('div');o.id='lb';
+ o.innerHTML=`<img src="${esc(p.full)}" alt=""><div class="lc"><span>${esc(p.title)}</span><button class="g">Yopish</button></div>`;o.onclick=e=>{if(e.target.tagName!=='IMG')o.remove()};document.body.appendChild(o);requestAnimationFrame(()=>o.classList.add('o'))};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const o=document.getElementById('lb');o&&o.remove()}});
+document.addEventListener('pointermove',e=>{let t=document.getElementById('tt');if(!t){t=document.createElement('div');t.id='tt';document.body.appendChild(t)}
+ const s=e.target.closest&&e.target.closest('.cv');if(!s){t.style.display='none';return}
+ const r=s.getBoundingClientRect(),b=s.dataset.b.split(','),p=s.dataset.p.split(','),l=s.dataset.l.split('|'),N=b.length,i=Math.max(0,Math.min(N-1,Math.round(((e.clientX-r.left)/r.width*600-16)/((600-32)/(N-1)))));
+ t.innerHTML=`<b>${esc(l[i])}</b><br>${b[i]} ta xabar · oldingi davr: ${p[i]}`;t.style.display='block';t.style.left=Math.min(innerWidth-190,e.clientX+12)+'px';t.style.top=(e.clientY-52)+'px'});
+const ic=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const DK=[['home','Bosh sahifa','<path d="M3 10.5 12 3l9 7.5V21H3z"/>'],['search','Qidiruv','<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>'],['bgn','Fonni almashtirish','<rect x="3" y="4" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m21 15-4-4-6 6-3-3-5 5"/>'],['theme','Kun / tun','<path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/>'],['logout','Chiqish','<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>']];
 document.body.insertAdjacentHTML('beforeend',`<nav class="dock" hidden aria-label="Navigatsiya">${DK.map(([a,t,p])=>`<button data-a="${a}" title="${t}" aria-label="${t}">${ic(p)}</button>`).join('')}</nav>`);
-render();
+route();render();
 })();
