@@ -61,3 +61,5 @@ button:hover{background:rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,
 #au::placeholder,#ap::placeholder,#ap2::placeholder{color:#777;-webkit-text-fill-color:#777}
 #au:-webkit-autofill,#ap:-webkit-autofill{-webkit-text-fill-color:#000;box-shadow:0 0 0 60px #fff inset}
 @media(max-width:1000px){.mods{grid-template-columns:1fr}}
+#lb img{width:min(92vw,1300px);height:auto;max-height:86vh;object-fit:contain}
+.pimg:not(.i){background:rgba(255,255,255,.04)}

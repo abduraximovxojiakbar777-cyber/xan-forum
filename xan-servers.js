@@ -30,8 +30,11 @@ function deco(){const dk=document.querySelector('.dock');if(dk)dk.hidden=!ok();
  h.insertAdjacentHTML('afterend',`<div class="srv ${open?'o':''}"><button class="srv-b" data-a="srvt"><span class="d"></span><b>${esc(SN())}</b><i>▾</i></button> <span class="mut">● ${on} online</span><div class="srv-g">${SVL().map(s=>`<button class="${cur===s.id?'on':''}" data-a="srv" data-id="${esc(s.id)}">${esc(s.name)}</button>`).join('')}<button class="all" data-a="srvadd">+ Server qo'shish</button></div></div>`);
  const c=document.querySelector('.cols2');if(c&&!view.cat&&!view.topic&&!view.pg)c.insertAdjacentHTML('beforebegin',mods());
  const k=cur+'|'+view.cat+'|'+view.topic+'|'+view.pg;if(k!==lastK){lastK=k;const m=document.querySelector('.cols2>div');if(m)m.classList.add('pgin')}
+ const pr=document.querySelector('.post .row');if(pr&&adm()&&S.poster.img&&!pr.querySelector('[data-a=pdel]'))pr.insertAdjacentHTML('beforeend','<button class="g" data-a="pdel">Rasmni olib tashlash</button>');
  if(view.pg==='set'&&isOwner()){const g=document.querySelector('.sgrid');if(g&&!g.querySelector('#rst'))g.insertAdjacentHTML('beforeend',`<div class="mc" id="rst"><span class="lb">Xavfli zona</span><p class="mut">Barcha mavzu, xabar, fayl va kunlik rasm o'chiriladi. A'zolar va rollar qoladi. Qaytarib bo'lmaydi.</p><div class="fld"><input type="text" id="rtx" placeholder="TOZALASH deb yozing"><button data-a="wipe">Hammasini 0 ga tushirish</button></div></div>`)}}
 A.srvt=()=>{open=!open;render()};
+A.pdel=()=>{if(!adm())return;modal(`<h2>Kunlik rasmni olib tashlash</h2><p class="mut">Rasm butunlay o'chiriladi.</p><div class="row"><button data-a="pdok">Ha, o'chirish</button><button class="g" data-a="close">Bekor qilish</button></div>`)};
+A.pdok=async()=>{if(!adm())return;closeM();try{await fs.doc('poster/main').set({title:'XAN FAMILY',by:'',topic:'',img:''});toast('Rasm olib tashlandi')}catch(e){toast('Xato: '+(e.code||e.message))}};
 A.srv=d=>{open=false;d.id===cur?render():go(d.id)};
 A.chp=d=>{ch=d.p;an=true;render()};A.topall=()=>{all=!all;render()};
 A.srvadd=()=>{open=false;modal(`<h2>Yangi server</h2><input type="text" id="svn" maxlength="24" placeholder="Server nomi" autocomplete="off"><div class="row"><button data-a="svok">Qo'shish</button><button class="g" data-a="close">Bekor qilish</button></div>`);setTimeout(()=>{const i=$('#svn');i&&i.focus()},50)};
