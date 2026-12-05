@@ -28,6 +28,7 @@ function md(){document.querySelectorAll('.msg').forEach(m=>{if(m.querySelector('
  h=h.replace(/\*\*([^*<]+?)\*\*/g,'<b>$1</b>').replace(/(^|[\s>])\*([^*<\s][^*<]*?)\*(?=[\s<.,:;!?]|$)/g,'$1<i>$2</i>').replace(/(^|<br>)&gt; ?([^<]*)(<br>|$)/g,'$1<blockquote>$2</blockquote>');m.innerHTML=h})}
 function deco(){md();const dk=document.querySelector('.dock');if(dk)dk.hidden=!ok();
  const h=document.querySelector('.hero h1');if(!h)return;
+ if(isOwner()&&!view.cat&&!view.topic&&!view.pg)document.querySelectorAll('.cols2>div>section.sec').forEach((sec,i)=>{const g=S.groups[i],ch=sec.querySelector('.sh .chip');if(g&&ch&&!sec.querySelector('[data-a=gdel]'))ch.outerHTML='<div class="ract">'+ch.outerHTML+`<button class="g ib" data-a="gdel" data-id="${esc(g.id)}" title="Guruhni o'chirish" aria-label="Guruhni o'chirish">🗑</button></div>`});
  const on=S.users.filter(u=>Date.now()-u.seen<12e4).length;
  h.insertAdjacentHTML('afterend',`<div class="srv ${open?'o':''}"><button class="srv-b" data-a="srvt"><span class="d"></span><b>${esc(SN())}</b><i>▾</i></button> <span class="mut">● ${on} online</span><div class="srv-g">${SVL().map(s=>`<button class="${cur===s.id?'on':''}" data-a="srv" data-id="${esc(s.id)}">${esc(s.name)}</button>`).join('')}<button class="all" data-a="srvadd">+ Server qo'shish</button></div></div>`);
  const c=document.querySelector('.cols2');if(c&&!view.cat&&!view.topic&&!view.pg)c.insertAdjacentHTML('beforebegin',mods());
@@ -36,6 +37,8 @@ function deco(){md();const dk=document.querySelector('.dock');if(dk)dk.hidden=!o
  const nb=document.querySelector('.sh [data-a=new]');if(nb&&!document.getElementById('bkin'))nb.outerHTML='<div class="ract">'+nb.outerHTML+'<button class="g" data-a="bulk">Ko\'p rasm yuklash</button><input type="file" id="bkin" accept="image/*" multiple hidden></div>';
  if(view.pg==='set'&&isOwner()){const g=document.querySelector('.sgrid');if(g&&!g.querySelector('#rst'))g.insertAdjacentHTML('beforeend',`<div class="mc" id="rst"><span class="lb">Xavfli zona</span><p class="mut">Barcha mavzu, xabar, fayl va kunlik rasm o'chiriladi. A'zolar va rollar qoladi. Qaytarib bo'lmaydi.</p><div class="fld"><input type="text" id="rtx" placeholder="TOZALASH deb yozing"><button data-a="wipe">Hammasini 0 ga tushirish</button></div></div>`)}}
 A.srvt=()=>{open=!open;render()};
+A.gdel=d=>{if(!isOwner())return;const g=S.groups.find(x=>x.id===d.id);if(!g)return;if(S.cats.some(c=>c.g===g.id))return toast("Guruhda bo'limlar bor: avval ularni o'chiring");modal(`<h2>Guruhni o'chirish</h2><p class="mut">"${esc(g.name)}" guruhi butunlay o'chiriladi.</p><div class="row"><button data-a="gdok" data-id="${esc(g.id)}">Ha, o'chirish</button><button class="g" data-a="close">Bekor qilish</button></div>`)};
+A.gdok=d=>{if(!isOwner())return;closeM();mut(s=>{s.groups=s.groups.filter(x=>x.id!==d.id)})};
 A.pdel=()=>{if(!adm())return;modal(`<h2>Kunlik rasmni olib tashlash</h2><p class="mut">Rasm butunlay o'chiriladi.</p><div class="row"><button data-a="pdok">Ha, o'chirish</button><button class="g" data-a="close">Bekor qilish</button></div>`)};
 A.pdok=async()=>{if(!adm())return;closeM();try{await fs.doc('poster/main').set({title:'XAN FAMILY',by:'',topic:'',img:''});toast('Rasm olib tashlandi')}catch(e){toast('Xato: '+(e.code||e.message))}};
 A.srv=d=>{open=false;d.id===cur?render():go(d.id)};
